@@ -8,11 +8,13 @@ import os
 import queue
 import shutil
 import subprocess
+import sys
 import tempfile
 import threading
 import time
 
 import uinput_dev
+import wl
 from desktop import Desktop
 from encoder import Encoder
 from make_edid import make_edid
@@ -26,16 +28,16 @@ except Exception:  # noqa: BLE001 - no libX11 (pure Wayland box)
 
 log = logging.getLogger("droidpane")
 DESK = None  # Desktop(), set by init()
-ENCODERS = ["auto", "x264", "vaapi", "nvenc"]
+ENCODERS = ["auto", "x264", "vaapi", "nvenc", "v4l2m2m"]
 MODES = ["auto", "evdi", "mirror", "region"]
 AUDIO_HINT = "Audio on. Use the DroidPane device in your PC volume control."
 QUIT_WAIT = 2.0         # seconds to let a running session clean up on "quit"
 QUIT_ON_EOF = False     # keep running when the desktop app's pipe closes
 
 
-def init(_args=None):
+def init(args=None):
     global DESK
-    DESK = Desktop()
+    DESK = Desktop(native=getattr(args, "mode", None) == "mirror")
     return DESK
 
 
@@ -102,7 +104,8 @@ class VirtualMonitor:
       evdi:   a kernel virtual display (EVDI driver): a real monitor in the desktop's display
               settings on any GPU, on X11 and Wayland. Needs the evdi module + evdi-bridge.
       output: (X11) enable a spare xrandr output with a custom mode.
-      mirror: (X11) capture one of the existing monitors.
+      mirror: capture one of the existing monitors (X11, and wlroots desktops on Wayland such as
+              Raspberry Pi OS).
       region: (X11, legacy) a logical monitor with no output behind it."""
 
     NAME = "DroidPane"
@@ -110,6 +113,8 @@ class VirtualMonitor:
 
     def __init__(self):
         self.kind = None
+        self.raw = False  # pictures come from a helper process, not from ffmpeg's own screen grabber
+        self.transform = 0
         self.output = None
         self.mode = None
         self.orig_fb = None
@@ -120,9 +125,12 @@ class VirtualMonitor:
         self._last_probe = 0.0
 
     def create(self, w, h, a, progress=None):
+        if DESK.backend == "wl":
+            self._mirror(DESK.outputs(), a.mirror_output)
+            return self.rect
         if DESK.wayland:
             if a.mode not in ("auto", "evdi"):
-                raise RuntimeError(f"mode '{a.mode}' needs an X11 session; on Wayland DroidPane uses EVDI")
+                raise RuntimeError(f"mode '{a.mode}' needs an X11 session; on Wayland use evdi or mirror")
             self._via_evdi(w, h, a, progress)
             return self.rect
         outs = DESK.outputs(probe=True)
@@ -213,7 +221,7 @@ class VirtualMonitor:
             raise RuntimeError("the new display did not become active (mode=%s, output=%s); "
                                "enable it in your display settings and retry" % (mode, rect))
         self.rect = rect
-        self.kind = "evdi"
+        self.kind, self.raw = "evdi", True
         log.info("EVDI virtual monitor %s active at %dx%d+%d+%d (after %.1fs)", self.output_name,
                  rect[2], rect[3], rect[0], rect[1], time.time() - t0)
 
@@ -261,7 +269,7 @@ class VirtualMonitor:
         pick = next((o for o in live if o["primary"]), live[0])
         self.rect = pick["geom"]
         self.output_name = pick["name"]
-        self.kind = "mirror"
+        self.kind, self.raw, self.transform = "mirror", DESK.backend == "wl", pick.get("transform", 0)
         log.info("mirroring %s (%dx%d+%d+%d)", pick["name"], self.rect[2], self.rect[3], self.rect[0], self.rect[1])
 
     def _via_output(self, name, w, h, x):
@@ -280,6 +288,16 @@ class VirtualMonitor:
         self.output_name = name
         self.kind = "output"
         log.info("virtual monitor on %s at %dx%d+%d+%d", name, geom[2], geom[3], geom[0], geom[1])
+
+    def start_capture(self, fps):
+        """Wayland mirroring: wl.py sends the pictures, like evdi-bridge does."""
+        self.bridge = p = subprocess.Popen([sys.executable, wl.__file__, "capture", self.output_name, str(fps)],
+                                           stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+
+        def errs():
+            for ln in p.stderr:
+                log.warning("screen capture: %s", ln.decode(errors="replace").strip())
+        threading.Thread(target=errs, daemon=True).start()
 
     def _undo_output(self, name):
         if not self.mode:
@@ -316,12 +334,16 @@ class VirtualMonitor:
 
 class InputBackend:
     """X11: XTest for mouse and keys (exact pixels). Wayland: uinput devices (XTest cannot reach
-    native Wayland windows). Pen: uinput tablet."""
+    native Wayland windows), or the desktop's own virtual mouse and keyboard when mirroring a wlroots
+    desktop. Pen: uinput tablet."""
 
     def __init__(self, a, want_pen):
         self.xt = self.ptr = self.kbd = self.pen = None
         use_uinput = a.input == "uinput" or (a.input == "auto" and DESK.wayland)
-        if use_uinput:
+        if a.input == "auto" and DESK.backend == "wl":
+            self.ptr = wl.Pointer(DESK.bounds())
+            self.kbd = wl.Keyboard()
+        elif use_uinput:
             if not uinput_dev.available():
                 raise RuntimeError("/dev/uinput is not writable: run the daemon as root, or install "
                                    "99-droidpane-uinput.rules")
@@ -393,6 +415,8 @@ def enc_chain(a, enc, bitrate, fps):
         return ([], ["format=bgr0"],
                 ["-c:v", "h264_nvenc", "-preset", "p1", "-tune", "ll", "-zerolatency", "1", "-bf", "0",
                  "-g", gop, "-aud", "1", "-b:v", br, "-maxrate", br, "-bufsize", buf, "-forced-idr", "1"])
+    if enc == "v4l2m2m":  # Raspberry Pi 4 and older; never chosen automatically
+        return ([], ["format=yuv420p"], ["-c:v", "h264_v4l2m2m", "-g", gop, "-b:v", br])
     return ([], ["format=yuv420p"],
             ["-c:v", "libx264", "-preset", "ultrafast", "-tune", "zerolatency", "-bf", "0", "-g", gop,
              "-b:v", br, "-maxrate", br, "-bufsize", buf, "-x264-params", "repeat-headers=1:aud=1"])
@@ -422,7 +446,11 @@ def pick_encoder(a):
     return "x264"
 
 
-def ffmpeg_cmd(a, rect, out, raw, bitrate, fps):
+# wl_output transform -> what turns the captured picture upright
+UPRIGHT = {1: ["transpose=clock"], 2: ["hflip", "vflip"], 3: ["transpose=cclock"]}
+
+
+def ffmpeg_cmd(a, rect, out, raw, bitrate, fps, turn=0):
     x, y, w, h = rect
     ow, oh = out
     pre, tail, codec = enc_chain(a, a.encoder, bitrate, fps)
@@ -431,7 +459,8 @@ def ffmpeg_cmd(a, rect, out, raw, bitrate, fps):
         # ow x oh whatever the monitor's resolution becomes.
         inp = ["-fflags", "nobuffer", "-flags", "low_delay", "-probesize", "32", "-analyzeduration", "0",
                "-f", "image2pipe", "-c:v", "bmp", "-framerate", str(fps), "-i", "pipe:0"]
-        vf = [f"scale={ow}:{oh}:force_original_aspect_ratio=decrease:force_divisible_by=2",
+        vf = UPRIGHT.get(turn, []) + [
+              f"scale={ow}:{oh}:force_original_aspect_ratio=decrease:force_divisible_by=2",
               f"pad={ow}:{oh}:(ow-iw)/2:(oh-ih)/2"]
     else:
         inp = ["-fflags", "nobuffer", "-f", "x11grab", "-framerate", str(fps), "-draw_mouse", "1",
@@ -443,9 +472,11 @@ def ffmpeg_cmd(a, rect, out, raw, bitrate, fps):
 
 
 def make_encoder(a, monitor, get_rect, out, fps):
-    rect, is_evdi = get_rect(), monitor.kind == "evdi"
-    return Encoder(lambda br: ffmpeg_cmd(a, rect, out, is_evdi, br, fps),
-                   src=monitor.bridge.stdout if is_evdi else None)
+    rect = get_rect()
+    if monitor.raw and not monitor.bridge:
+        monitor.start_capture(fps)
+    return Encoder(lambda br: ffmpeg_cmd(a, rect, out, monitor.raw, br, fps, monitor.transform),
+                   src=monitor.bridge.stdout if monitor.raw else None)
 
 
 class Audio:
@@ -489,7 +520,14 @@ def preflight(args):
     for tool in ("ffmpeg", "openssl"):
         if not shutil.which(tool):
             problems.append(f"missing tool: {tool}")
-    if DESK.wayland:
+    if DESK.backend == "wl":
+        try:
+            missing = wl.usable()
+        except OSError as exc:
+            missing = str(exc)
+        if missing:
+            problems.append(f"cannot mirror this Wayland desktop: {missing}")
+    elif DESK.wayland:
         if not uinput_dev.available():
             problems.append("/dev/uinput is not writable; on Wayland touch and keys go through it. "
                             "Run the daemon as root (the desktop app does) or install the udev rule.")

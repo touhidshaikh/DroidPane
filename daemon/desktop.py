@@ -12,6 +12,7 @@ import re
 import shutil
 import subprocess
 
+import wl
 from streaming import as_user
 
 log = logging.getLogger("droidpane")
@@ -104,10 +105,13 @@ def parse_wlr(txt):
 class Desktop:
     """Chooses the right backend once, then answers 'where are the monitors?' quickly."""
 
-    def __init__(self):
+    def __init__(self, native=False):
+        """native: talk to a wlroots desktop directly (wl.py), as mirroring needs, not through tools."""
         self.session = session_type()
         self.backend = "xrandr"
-        if self.session == "wayland":
+        if native and self.session == "wayland":
+            self.backend = "wl"
+        elif self.session == "wayland":
             if shutil.which("kscreen-doctor") and "kde" in desktop_name():
                 self.backend = "kscreen"
             elif shutil.which("wlr-randr") and "gnome" not in desktop_name():
@@ -124,6 +128,8 @@ class Desktop:
         return self.session == "wayland"
 
     def outputs(self, probe=False):
+        if self.backend == "wl":
+            return wl.list_outputs()
         if self.backend == "kscreen":
             r = _user_run(["kscreen-doctor", "-j"])
             return parse_kscreen(r.stdout)

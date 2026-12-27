@@ -16,8 +16,20 @@ import threading
 import time
 from collections import deque
 
-from PyQt5 import QtCore, QtGui, QtNetwork, QtWidgets
-from PyQt5.QtCore import Qt
+if sys.platform.startswith("linux") and __name__ == "__main__":  # `droidpane serve` over SSH: no window needed
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import droidpane_cli
+    if sys.argv[1:] and (sys.argv[1] in droidpane_cli.COMMANDS or sys.argv[1] in ("-h", "--help")):
+        sys.exit(droidpane_cli.main())
+    if not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
+        sys.exit("There is no screen here for the DroidPane window. To mirror this computer's desktop from the "
+                 "command line:\n  droidpane serve\nMore: droidpane --help")
+
+try:
+    from PyQt5 import QtCore, QtGui, QtNetwork, QtWidgets
+    from PyQt5.QtCore import Qt
+except ImportError:
+    sys.exit("The DroidPane window needs PyQt5 (sudo apt install python3-pyqt5). Without it: droidpane serve")
 
 try:
     import qrcode  # sudo apt install python3-qrcode

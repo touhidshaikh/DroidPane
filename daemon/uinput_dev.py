@@ -206,7 +206,7 @@ class Keyboard(_Device):
             self.emit([(EV_KEY, m, 0)])
 
     def combo(self, spec):
-        parts = [p for p in spec.split("+") if p]
+        parts = [spec] if spec == "+" else [p for p in spec.split("+") if p]
         if not parts:
             return False
         mods = [MODS[p.lower()] for p in parts[:-1] if p.lower() in MODS]

@@ -26,6 +26,19 @@ jobs:
           sudo apt-get install -y gcc libevdi-dev
           gcc -O2 -Wall -pthread -o /tmp/evdi-bridge daemon/evdi_bridge.c -levdi
 
+  command-line:  # `droidpane serve`, as on a Raspberry Pi without a monitor
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends labwc wlr-randr foot wl-clipboard ffmpeg \
+            python3-qrcode xvfb xauth x11-xserver-utils x11-utils openbox xterm
+      - name: Pair, see, touch and type without a monitor
+        timeout-minutes: 8
+        run: /usr/bin/python3 tests/cli_smoke.py
+
   packages:
     runs-on: ubuntu-latest
     timeout-minutes: 15

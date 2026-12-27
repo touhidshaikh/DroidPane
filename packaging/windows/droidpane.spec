@@ -5,7 +5,7 @@ import os
 ROOT = os.path.abspath(os.path.join(SPECPATH, "..", ".."))
 DAEMON = os.path.join(ROOT, "daemon")
 ICON = os.path.join(SPECPATH, "droidpane.ico")
-LINUX_ONLY = ["host_macos", "host_linux", "uinput_dev", "desktop", "xtest_input", "make_edid"]
+LINUX_ONLY = ["droidpane_cli", "wl", "host_macos", "host_linux", "uinput_dev", "desktop", "xtest_input", "make_edid"]
 UNUSED = ["tkinter", "imageio_ffmpeg", "numpy"]
 
 gui = Analysis([os.path.join(DAEMON, "droidpane_gui.py")], pathex=[DAEMON],

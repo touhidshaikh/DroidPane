@@ -182,10 +182,11 @@ def fit(w, h, max_long):
 def session_quality(a, asked):
     """(preset name, fps, ladder). 'pc' or unknown -> the PC's --quality; 'custom' -> --fps/--bitrate."""
     name = asked if asked in PRESETS else a.quality
+    limit = getattr(a, "max_fps", None) or 1000
     if name == "custom" or name not in PRESETS:
-        return "custom", a.fps, [bitrate_bps(a.bitrate)]
+        return "custom", min(a.fps, limit), [bitrate_bps(a.bitrate)]
     fps, ladder = PRESETS[name]
-    return name, fps, list(ladder)
+    return name, min(fps, limit), list(ladder)
 
 
 # ----------------------------------------------------------------------------
@@ -228,7 +229,7 @@ class Server:
         self.vid = listen(args.bind, args.video_port) if args.allow_plain and args.video_port != args.control_port else None
         self.cert, self.key, self.fp = ensure_cert(args.config_dir)
         self.tls = server_context(self.cert, self.key)
-        self.pairing = Pairing(args.config_dir, args.pin)
+        self.pairing = Pairing(args.config_dir, args.pin, getattr(args, "fixed_code", False))
         self.pending = {}  # token -> queue of sockets waiting for a session
         self.busy = threading.Lock()
         self.current = None
@@ -347,7 +348,7 @@ class Server:
             if cmd == "disconnect":
                 self.disconnect()
             elif cmd == "newpin":
-                self.pairing.code = self.pairing._new_code()
+                self.pairing.code, self.pairing.fixed = self.pairing._new_code(), False
                 log.info("PIN: %s", self.pairing.code)
             elif cmd == "revoke" and len(parts) > 1:
                 if self.current_dev == parts[1]:
@@ -548,7 +549,7 @@ class Server:
                                  old[2], old[3], old[0], old[1], r[2], r[3], r[0], r[1])
                     if moved and monitor.recapture:
                         enc.switch(enc.bitrate)  # the grabber starts again on the new area
-                    elif moved and monitor.kind != "evdi" and (r[2], r[3]) != (old[2], old[3]):
+                    elif moved and not getattr(monitor, "raw", False) and (r[2], r[3]) != (old[2], old[3]):
                         log.warning("resolution changed while screen-grabbing; ending session so the app can reconnect")
                         try:
                             conn.shutdown(socket.SHUT_RDWR)
@@ -576,8 +577,8 @@ class Server:
                         clip.set(str(msg["s"])[:65536])
                     elif t == "quality":
                         # the app asks for a different preset mid-session
-                        n, _, lad = session_quality(a, str(msg.get("q", "pc")))
-                        if n != "custom" and PRESETS[n][0] == fps:
+                        n, f, lad = session_quality(a, str(msg.get("q", "pc")))
+                        if n != "custom" and f == fps:
                             qname = n
                             ctl.set_ladder(lad, f"switched to {LABELS[n]}")
                         else:
@@ -613,7 +614,8 @@ class Server:
             monitor.destroy()
 
 
-def main(argv=None):
+def main(argv=None, on_ready=None):
+    """on_ready(server): called once the port is open (droidpane_cli.py)."""
     global DESK
     p = argparse.ArgumentParser(description="DroidPane host daemon")
     p.add_argument("--bind", default="0.0.0.0", help="use 127.0.0.1 for USB-only")
@@ -636,6 +638,8 @@ def main(argv=None):
     p.add_argument("--no-clipboard", action="store_true", help="disable clipboard sync")
     p.add_argument("--no-discovery", action="store_true", help="do not broadcast the discovery beacon")
     p.add_argument("--pin", default=None, help="pairing code (random if omitted)")
+    p.add_argument("--fixed-code", action="store_true", help="keep --pin valid instead of replacing it after use")
+    p.add_argument("--max-fps", type=int, default=None, help="never stream more pictures per second than this")
     p.add_argument("--max-long", type=int, default=1920, help="cap virtual monitor's long side")
     p.add_argument("--mode", choices=host.MODES, default="auto")
     p.add_argument("--evdi-bridge", default=None, help="path to the evdi-bridge binary")
@@ -672,7 +676,10 @@ def main(argv=None):
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     host.network_setup(args)
     try:
-        Server(args).serve_forever()
+        server = Server(args)
+        if on_ready:
+            on_ready(server)
+        server.serve_forever()
     except KeyboardInterrupt:
         pass
     finally:

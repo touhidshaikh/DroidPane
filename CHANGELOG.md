@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- Raspberry Pi and other Linux computers without a monitor: `droidpane serve` over SSH mirrors the desktop, or starts
+  an invisible one. Your own pairing code (`--code`), background mode, start at boot. Needs neither root nor PyQt5.
+- Mirroring on Wayland desktops based on wlroots (labwc, Wayfire, Sway).
+- X11: typing punctuation such as / ' > on the tablet works.
 - The Android app moved to its own, separate project and is published on Google Play. This repository holds
   the open-source programs for the computer.
 - Mac: no picture, because picture and sound were captured by two processes and macOS cuts one off. They

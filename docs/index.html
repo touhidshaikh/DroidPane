@@ -75,7 +75,7 @@
 .pane[hidden]{display:none}.pane h3{font-size:24px}.pane h3+p{margin:8px 0 20px;color:#a9dcc2}
 .file{display:flex;width:100%;justify-content:space-between;gap:12px;margin-top:10px;text-align:left}.file span{flex:none;font-weight:500;font-size:14px;opacity:.85}
 .file.alt{background:#0f4433;color:#e6fff1}.file.alt:hover{background:#17604a}.file[aria-disabled=true]{opacity:.6;cursor:default}
-.pane ol{margin:12px 0 0;padding-left:22px}.pane li{margin:10px 0;padding-left:4px}.pane pre{background:#031610;margin-top:8px}
+.pane ol{margin:12px 0 0;padding-left:22px}.pane li{margin:10px 0;padding-left:4px}.pane pre{background:#031610;margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere}
 .warn{margin-top:18px;padding:14px 16px;border-radius:14px;background:#0f4433;font-size:15px}
 .sha{margin-top:18px;font-size:14px;color:#a9dcc2}.sha code{display:block}.sha summary{cursor:pointer;padding:8px 0;font-weight:700}
 .rel{margin-top:18px;font-weight:600}
@@ -84,7 +84,7 @@
 <section class="band" id="download"><div class="in">
   <h2>Download for your computer</h2>
   <div class="os" role="tablist" aria-label="Operating system">
-    <button role="tab" type="button" id="t-windows" aria-controls="windows">Windows</button><button role="tab" type="button" id="t-mac" aria-controls="mac">Mac</button><button role="tab" type="button" id="t-linux" aria-controls="linux">Linux</button>
+    <button role="tab" type="button" id="t-windows" aria-controls="windows">Windows</button><button role="tab" type="button" id="t-mac" aria-controls="mac">Mac</button><button role="tab" type="button" id="t-linux" aria-controls="linux">Linux</button><button role="tab" type="button" id="t-pi" aria-controls="pi">Raspberry Pi</button>
   </div>
 
   <div class="pane" id="windows" role="tabpanel" aria-labelledby="t-windows">
@@ -124,6 +124,18 @@
 echo evdi | sudo tee /etc/modules-load.d/evdi.conf</pre></li>
       <li>Open DroidPane, press <b>Start</b> and scan the QR code with the tablet.</li></ol>
       <p class="warn">If the desktop does not start after adding EVDI, delete <code>/etc/modules-load.d/evdi.conf</code> from a recovery shell. DroidPane never changes GRUB or Xorg settings.</p></div>
+  </div>
+
+  <div class="pane" id="pi" role="tabpanel" aria-labelledby="t-pi">
+    <div><h3>DroidPane for Raspberry Pi</h3><p>See and touch the Pi's desktop with no monitor connected. Raspberry Pi OS, 64&#8209;bit or 32&#8209;bit. Beta: tested on a PC with the same desktop software, not yet on a real Pi.</p>
+      <a class="btn go file" data-file="_all\.deb$">.deb for Raspberry Pi OS<span></span></a>
+      <details class="sha"><summary>Check your download</summary><code>sha256sum droidpane*</code>Compare the result with SHA256SUMS.txt on the release page.</details></div>
+    <div><h3>Start it over SSH</h3><ol>
+      <li>Copy the file to the Pi and install it:<pre>sudo apt install ./droidpane_*_all.deb</pre></li>
+      <li>Start it with a 6-digit code of your own:<pre>droidpane serve --code 482913</pre></li>
+      <li>Scan the QR code from the terminal, or type the address and your code on the tablet.</li>
+      <li>To start it at every boot:<pre>droidpane autostart on --code 482913</pre></li></ol>
+      <p class="warn">Run it as your normal user, not with sudo. Pick your own code instead of this example: it stays valid.</p></div>
   </div>
   <p class="rel" id="rel">All versions, checksums and source code are on the <a data-repo="/releases">release page</a>.</p>
 </div></section>

@@ -64,7 +64,7 @@ class XTest:
         """(keycode, needs_shift) for an X keysym name such as 'Left' or 'a'; (0, False) if unmapped."""
         sym = self._x.XStringToKeysym(name.encode())
         if not sym and len(name) == 1:
-            sym = 0x01000000 + ord(name)  # Unicode keysym
+            sym = ord(name) + (0 if ord(name) < 0x100 else 0x01000000)  # Latin-1 keysyms are the character codes
         if not sym:
             return 0, False
         kc = self._x.XKeysymToKeycode(self.dpy, sym)
@@ -77,7 +77,7 @@ class XTest:
 
     def combo(self, spec):
         """Press and release e.g. 'ctrl+alt+Left' or 'Escape'. Returns False if a key is unknown."""
-        parts = [p for p in spec.split("+") if p]
+        parts = [spec] if spec == "+" else [p for p in spec.split("+") if p]
         if not parts:
             return False
         mods = [self.keycode(self.MODS[p.lower()])[0] for p in parts[:-1] if p.lower() in self.MODS]

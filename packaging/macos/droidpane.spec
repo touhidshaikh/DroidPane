@@ -8,7 +8,7 @@ VERSION = open(os.path.join(ROOT, "VERSION")).read().strip()
 ICON = os.path.join(SPECPATH, "droidpane.icns")
 IDENTITY = os.environ.get("MACOS_SIGN_IDENTITY") or None   # None: signed "ad hoc", for this Mac only
 ENTITLEMENTS = os.path.join(SPECPATH, "entitlements.plist") if IDENTITY else None
-OTHER = ["host_linux", "host_windows", "winapi", "uinput_dev", "desktop", "xtest_input", "make_edid", "tkinter",
+OTHER = ["droidpane_cli", "wl", "host_linux", "host_windows", "winapi", "uinput_dev", "desktop", "xtest_input", "make_edid", "tkinter",
          "imageio_ffmpeg", "numpy"]
 HELPER = [(os.path.join(DAEMON, "droidpane-mac-helper"), ".")]
 

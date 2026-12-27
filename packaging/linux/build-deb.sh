@@ -28,9 +28,9 @@ Section: utils
 Priority: optional
 Maintainer: DroidPane maintainers <noreply@users.noreply.github.com>
 Installed-Size: $SIZE
-Depends: python3 (>= 3.8), python3-pyqt5, ffmpeg, openssl, pkexec | policykit-1
-Recommends: python3-qrcode, adb, xclip, pulseaudio-utils, x11-xserver-utils, gcc, libevdi-dev
-Suggests: evdi-dkms, wl-clipboard, wlr-randr
+Depends: python3 (>= 3.8), ffmpeg, openssl
+Recommends: python3-pyqt5, pkexec | policykit-1, python3-qrcode, adb, xclip, pulseaudio-utils, x11-xserver-utils, gcc, libevdi-dev
+Suggests: evdi-dkms, wl-clipboard, wlr-randr, labwc
 Description: Use an Android tablet as a touch and pen extra display
  DroidPane turns an Android tablet into an extended monitor for a Linux PC over
  USB or Wi-Fi. Video, audio and input travel over one TLS connection; tablets

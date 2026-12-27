@@ -143,10 +143,13 @@ def _hash(token):
 class Pairing:
     """Pairing code + paired devices (paired.json in the config dir, editable by the desktop app)."""
 
-    def __init__(self, conf_dir, code=None):
+    def __init__(self, conf_dir, code=None, fixed=False):
+        """fixed: `code` is the user's own and stays valid. Wrong tries then pause pairing for longer and
+        longer (1 minute up to 1 hour), which leaves no room for guessing."""
         self.path = os.path.join(conf_dir, "paired.json")
         self.code = code or self._new_code()
-        self.fails = 0
+        self.fixed = fixed and bool(code)
+        self.fails = self.locks = 0
         self.locked_until = 0.0
         self.lock = threading.Lock()
 
@@ -207,13 +210,21 @@ class Pairing:
             if now < self.locked_until:
                 return False, f"Too many wrong codes. Try again in {int(self.locked_until - now) + 1} s."
             if hmac.compare_digest(str(code), self.code):
-                self.fails = 0
+                self.fails = self.locks = 0
+                if self.fixed:
+                    return True, ""
                 self.code = self._new_code()  # one-time: the next device needs a fresh code
                 log.info("PIN: %s", self.code)
                 return True, ""
             self.fails += 1
             if self.fails >= MAX_FAILS:
                 self.fails = 0
+                if self.fixed:
+                    pause = min(3600, LOCK_SECONDS * 2 ** self.locks)
+                    self.locks += 1
+                    self.locked_until = now + pause
+                    log.warning("%d wrong pairing codes: pairing paused for %d s", MAX_FAILS, pause)
+                    return False, f"Too many wrong codes. Try again in {pause} s."
                 self.locked_until = now + LOCK_SECONDS
                 self.code = self._new_code()
                 log.warning("%d wrong pairing codes: pairing paused for %d s and a new code issued",

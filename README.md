@@ -127,6 +127,38 @@ PC shortcuts from a keyboard on the tablet become Mac ones: Ctrl+C, V, X, A, Z, 
 as Cmd. Three-finger swipes: left and right change Space, up opens Mission Control, down shows the desktop.
 Keys follow the US layout; typed text works in any language.
 
+## 1d. Raspberry Pi, or any Linux computer without a monitor
+
+Everything works over SSH, as your normal user (no sudo, no VNC). On the Pi:
+
+```
+sudo apt install ./droidpane_*_all.deb
+droidpane serve --code 482913
+```
+
+It prints the address, your code and a QR code. In the app, scan the QR code, or type the address and the code.
+The tablet then mirrors the Pi's desktop and controls it by touch and keyboard.
+
+| Command | What it does |
+|---|---|
+| `droidpane serve` | mirrors the desktop, with a new one-time code; ends when you close SSH |
+| `droidpane serve --code 482913` | with your own 6-digit code, which stays valid |
+| `droidpane serve --code 482913 --background` | keeps running after you log out |
+| `droidpane autostart on --code 482913` | starts at every boot (`autostart off` undoes it) |
+| `droidpane status`, `stop`, `devices`, `forget ID` | look, stop, list and unpair tablets |
+
+- **Which desktop?** The one you are logged in to; Raspberry Pi OS runs it even without a monitor. If there is none
+  (text mode, another user), DroidPane starts an invisible one. Raspberry Pi OS Lite needs a small desktop for that:
+  `sudo apt install --no-install-recommends ./droidpane_*_all.deb` and `sudo apt install labwc wlr-randr foot wl-clipboard`.
+- `--size 1280x800` sets the size of an invisible screen, so that it fills your tablet.
+- On a Pi the stream has at most 30 pictures per second (`--fps`), and up to a Pi 4 at most 1280 pixels
+  (`--max-size`), because the processor encodes the video. A Pi 5 has no video encoder chip. On a Pi 4 or older you
+  can try its chip with `--encoder v4l2m2m` (experimental).
+- Works on X11 and on wlroots Wayland desktops (labwc, Wayfire, Sway). KDE Plasma and GNOME on Wayland cannot be
+  mirrored this way; `--new-desktop` gives you a separate desktop there.
+- A code of your own stays valid, so choose one that is hard to guess. Five wrong tries pause pairing for 1 minute,
+  then 2, 4 and so on up to an hour. All options: `droidpane serve --help`.
+
 ## 2. Install on the tablet
 
 Install **DroidPane** from Google Play. The app is free; DroidPane Pro (one payment, inside the app) adds
@@ -272,6 +304,9 @@ Fill in `docs/config.js` first (your name, email, and later the Google Play link
 files of the newest GitHub Release by themselves. The privacy policy for Google Play is at `.../privacy.html`.
 
 ## Tested
+
+- `droidpane serve`: `tests/cli_smoke.py` runs it on Ubuntu against real labwc and X11 sessions without a monitor
+  (pairing, picture, touch, typing, background mode, clean-up). It has not been run on a Raspberry Pi yet.
 
 PC side, in a test environment with a dummy X server, a stand-in for the EVDI driver and Python
 TLS clients: pairing, one-time code rotation, lockout, token reconnect, reconnect over a dead

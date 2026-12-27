@@ -50,7 +50,7 @@ RULE="$UDEV_DIR/99-droidpane-uinput.rules"
 D="$DESTDIR"
 
 LAUNCHERS="droidpane:droidpane_gui.py droidpane-daemon:droidpane_daemon.py"
-PY_FILES="droidpane_gui.py droidpane_daemon.py host_linux.py security.py desktop.py encoder.py streaming.py uinput_dev.py xtest_input.py make_edid.py"
+PY_FILES="droidpane_gui.py droidpane_daemon.py droidpane_cli.py wl.py host_linux.py security.py desktop.py encoder.py streaming.py uinput_dev.py xtest_input.py make_edid.py"
 
 # The udev rule is system-wide, so it is only installed when the target is writable for it.
 install_udev=1
@@ -129,6 +129,7 @@ fi
 cat <<NOTE
 
 Installed. Start it from the application menu ("DroidPane") or run:  droidpane
+Without a screen, for example over SSH on a Raspberry Pi, run:       droidpane serve
 
 One manual step for the virtual monitor (EVDI), only if you want extended-display mode:
   sudo apt install evdi-dkms libevdi-dev gcc
