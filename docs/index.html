@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DroidPane downloads</title>
-<meta name="claude:search" content="Product and download website for DroidPane, which turns an Android tablet into an extra touch and pen screen for Linux, Windows and Mac. Visitors drag a window from a drawn monitor onto a tablet, sketch on it, pick their system and read install steps, free and Pro features, and security. Dark blue and green, like the logo.">
+<meta name="claude:search" content="Product and download website for DroidPane, which turns an Android tablet into an extra touch and pen screen for Linux, Windows and Mac. Visitors drag windows onto a tablet, scroll through an animated story, arrange screens, try weak Wi-Fi, a shared clipboard and a Raspberry Pi terminal, then pick their system. Dark blue and green, like the logo.">
 <meta name="description" content="Turn your Android tablet into an extra touch and pen screen for your Linux PC, Windows PC or Mac. Free, open-source programs for the computer.">
 <meta name="theme-color" content="#0a0f26">
 <link rel="icon" href="icon.png">
@@ -13,8 +13,8 @@
 <body>
 <header>
   <a class="brand" href="#top"><img src="icon.png" alt="">DroidPane</a>
-  <nav aria-label="Main"><a class="keep" href="#download">Download</a><a href="#features">Features</a><a href="#security">Security</a><a href="#questions">Questions</a></nav>
-</header>
+  <nav aria-label="Main"><a class="keep" href="#download">Download</a><a href="#story">How it works</a><a href="#features">Features</a><a href="#pi-live">Raspberry Pi</a><a href="#security">Security</a><a href="#questions">Questions</a></nav>
+<div id="bar" aria-hidden="true"></div></header>
 
 <style>
 .hero{position:relative;overflow:hidden;padding-top:clamp(30px,4vw,56px);padding-bottom:clamp(50px,6vw,90px);background:var(--night)}
@@ -41,13 +41,15 @@
 .win svg{display:block;width:100%}.win p{margin:0;padding:20px 24px;font-size:28px;line-height:1.45;color:#141b3f}
 .tip{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:18px;font-size:15px;color:#d5dcfb}
 .tip span{flex:1 1 240px}.tip button{min-height:44px;padding:10px 16px;font-size:15px}
+.tools{display:flex;justify-content:flex-end;align-items:center;gap:4px;margin-top:12px;font-size:15px;color:#d5dcfb}.tools span{margin-right:4px}
+.ink{width:44px;min-height:44px;padding:0;background:none;display:grid;place-items:center}.ink::before{content:"";width:24px;height:24px;border-radius:50%;background:var(--c)}.ink[aria-pressed=true]::before{box-shadow:0 0 0 3px var(--night),0 0 0 6px #fff}#wipe{min-height:44px;padding:8px 16px;font-size:15px;margin-left:8px}
 @media(max-width:860px){.hero .in{grid-template-columns:minmax(0,1fr)}#desk{max-width:620px}}
 </style>
 <main id="top">
 <section class="band hero">
   <svg viewBox="0 0 1440 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <path d="M0 560C300 330 520 700 860 560S1240 180 1440 250V800H0Z" fill="#141d52"/>
-    <path d="M0 690C340 470 640 830 960 660S1290 360 1440 400V800H0Z" fill="#0e4a45"/>
+    <g><g data-drift="0,.22"><path d="M-40 470C240 300 420 560 760 420S1200 110 1480 190V1100H-40Z" fill="#10183f"/></g><g data-drift="0,.13"><path d="M-40 570C300 330 520 700 860 560S1240 180 1480 250V1100H-40Z" fill="#16205c"/></g><g data-drift="0,.04">
+    <path d="M-40 700C340 470 640 830 960 660S1290 360 1480 400V1100H-40Z" fill="#0e4a45"/></g></g>
   </svg>
   <div class="in">
     <div>
@@ -61,13 +63,123 @@
         <div class="dev mon"><div class="scr" id="s0"></div></div>
         <div class="dev tab"><div class="scr" id="s1"><canvas id="ink" aria-label="Drawing area on the tablet"></canvas><div class="nosig">Tablet disconnected</div></div></div>
       </div>
+      <div class="tools"><span>Pen</span><button type="button" class="ink" data-ink="#7df0ad" aria-pressed="true" aria-label="Green pen"></button><button type="button" class="ink" data-ink="#ffd166" aria-pressed="false" aria-label="Yellow pen"></button><button type="button" class="ink" data-ink="#ff9db0" aria-pressed="false" aria-label="Pink pen"></button><button type="button" class="line" id="wipe">Clear</button></div>
       <div class="tip"><span id="say" aria-live="polite">Try it: drag a window off the right edge of the monitor, then draw on the tablet.</span><button class="line" id="plug" type="button">Unplug the tablet</button></div>
     </div>
   </div>
 </section>
 
 <style>
-#download{background:var(--green);color:var(--dark)}
+.wave{position:absolute;left:-30%;width:160%;height:90px;bottom:calc(100% - 1px);pointer-events:none;will-change:transform}
+#story{position:relative;background:var(--deep);padding-top:clamp(30px,4vw,60px)}
+#story .in{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(24px,4vw,64px)}
+#story ol{list-style:none;margin:0;padding:0}
+#story li{min-height:78vh;display:flex;flex-direction:column;justify-content:center;gap:14px;color:#aab6e2;transition:color .3s}
+#story li h3{font-size:clamp(26px,2.9vw,38px);letter-spacing:-.025em;line-height:1.1}#story li p{font-size:18px}
+#story li.now{color:#fff}
+#stagebox{position:sticky;top:64px;height:calc(100vh - 64px);display:grid;align-items:center}
+#stage{display:block;width:100%;height:auto;max-height:100%}
+#stage text{font-family:Jakarta,"Segoe UI",system-ui,sans-serif}
+@media(max-width:860px){
+#story .in{grid-template-columns:minmax(0,1fr);gap:0}
+#stagebox{order:-1;top:54px;height:auto;z-index:2;background:var(--deep);margin:0 calc(-1*max(5vw,18px));padding:8px 14px 10px;box-shadow:0 14px 18px -8px var(--deep)}
+#stage{max-height:42vh}#story li{min-height:56vh}}
+</style>
+<section class="band" id="story" aria-label="How it works"><div class="in">
+  <ol>
+    <li><h3>One screen fills up quickly</h3><p>The film, the notes, the browser and the thing you are actually working on all want the same space.</p></li>
+    <li><h3>Connect the tablet you already own</h3><p>Plug in a USB cable or use your Wi&#8209;Fi. The computer sees a new monitor, and your desktop grows to the side.</p></li>
+    <li><h3>Move things across</h3><p>Windows cross the edge like between two monitors, because for the computer that is what they are.</p></li>
+    <li><h3>Pick up the pen</h3><p>Touch, type, or draw straight on the tablet. With Pro, the line follows the pressure and tilt of your pen.</p></li>
+    <li><h3>It all stays between the two</h3><p>Picture, touches and clipboard travel encrypted from one device to the other. There is no DroidPane server in between.</p></li>
+  </ol>
+  <div id="stagebox"><svg id="stage" viewBox="14 14 850 556" role="img" aria-label="A tablet is connected to a monitor. Two windows move over to it, and a pen draws on it.">
+    <defs>
+      <linearGradient id="gm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6fb4ff"/><stop offset=".5" stop-color="#4557d6"/><stop offset="1" stop-color="#7a4fd0"/></linearGradient>
+      <linearGradient id="gt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#86f5a8"/><stop offset=".5" stop-color="#3fd98a"/><stop offset="1" stop-color="#1fb6b0"/></linearGradient>
+      <linearGradient id="gw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22307c"/><stop offset="1" stop-color="#3a2580"/></linearGradient>
+      <linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f5a47"/><stop offset="1" stop-color="#0d4250"/></linearGradient>
+      <linearGradient id="gc" gradientUnits="userSpaceOnUse" x1="230" y1="0" x2="620" y2="0"><stop offset="0" stop-color="#6fa8ff"/><stop offset="1" stop-color="#4be38b"/></linearGradient>
+      <clipPath id="cm"><rect width="440" height="275" rx="8"/></clipPath><clipPath id="ct"><rect x="440" width="300" height="188" rx="9"/></clipPath>
+      <g id="wins">
+        <g id="w1"><rect width="190" height="122" rx="9" fill="#f5f7ff"/><path d="M0 9a9 9 0 0 1 9-9h172a9 9 0 0 1 9 9v13H0Z" fill="#cfd8ff"/><path d="M14 40h110M14 56h150M14 72h134M14 88h152M14 104h80" stroke="#8c97cf" stroke-width="6" stroke-linecap="round"/></g>
+        <g id="w3"><rect width="196" height="128" rx="9" fill="#f5f7ff"/><path d="M0 9a9 9 0 0 1 9-9h178a9 9 0 0 1 9 9v13H0Z" fill="#cfd8ff"/><path d="M22 112V84h22v28ZM56 112V66h22v46ZM90 112V76h22v36ZM124 112V48h22v64ZM158 112V38h22v74Z" fill="#4557d6"/></g>
+        <g id="w4"><rect width="150" height="108" rx="9" fill="#141b3f"/><path d="M0 9a9 9 0 0 1 9-9h132a9 9 0 0 1 9 9v13H0Z" fill="#2b3670"/><path d="M14 40h50M14 56h92M26 72h70M26 88h40" stroke="#6fe0a8" stroke-width="6" stroke-linecap="round"/></g>
+        <g id="w2"><rect width="176" height="124" rx="9" fill="#ffb38a"/><path d="M0 9a9 9 0 0 1 9-9h158a9 9 0 0 1 9 9v13H0Z" fill="#dfe5ff"/><circle cx="126" cy="52" r="15" fill="#fff1c9"/><path d="M0 94 38 50l28 30 22-20 40 40 20-16 28 22v9a9 9 0 0 1-9 9H9a9 9 0 0 1-9-9Z" fill="#8a5fc0"/><path d="M0 106q44-16 90-4t86-6v19a9 9 0 0 1-9 9H9a9 9 0 0 1-9-9Z" fill="#3b3f97"/></g>
+      </g>
+    </defs>
+    <ellipse cx="270" cy="448" rx="230" ry="16" fill="#0a0f2b"/>
+    <path d="M226 338h88l14 92H212Z" fill="#3f4dbb"/><rect x="170" y="426" width="200" height="16" rx="8" fill="#5a5ed0"/>
+    <path id="cable" d="M250 326C250 500 330 540 420 520S520 470 566 496" fill="none" stroke="url(#gc)" stroke-width="9" stroke-linecap="round"/>
+    <g id="packets" fill="#fff"><circle r="4.5"/><circle r="4.5"/><circle r="4.5"/><circle r="4.5"/></g>
+    <rect x="36" y="36" width="468" height="303" rx="20" fill="url(#gm)"/><g transform="translate(50 50)"><rect width="440" height="275" rx="8" fill="url(#gw)"/><g clip-path="url(#cm)"><use href="#wins"/></g></g>
+    <g id="tablet3"><rect x="444" y="292" width="332" height="220" rx="24" fill="#0a0f2b" transform="translate(5 9)"/><rect x="444" y="292" width="332" height="220" rx="24" fill="url(#gt)"/>
+      <rect x="460" y="308" width="300" height="188" rx="9" fill="#071a18"/>
+      <g id="lit"><rect x="460" y="308" width="300" height="188" rx="9" fill="url(#gl)"/>
+        <g transform="translate(20 308)"><g clip-path="url(#ct)"><use href="#wins"/></g></g>
+        <g id="pad"><rect x="584" y="376" width="166" height="112" rx="9" fill="#fff"/><path id="penline" d="M600 462C612 402 634 400 638 440S662 470 676 424 700 396 706 432 722 452 736 408" fill="none" stroke="#12a862" stroke-width="8" stroke-linecap="round"/></g></g>
+      <g id="pen"><path d="m0 0 6-19 66-66a9 9 0 0 1 13 13L19-6Z" fill="#dfe5ff"/><path d="m0 0 6-19L19-6Z" fill="#141b3f"/><path d="m60-73 13 13" stroke="#6a4fc9" stroke-width="5"/></g>
+    </g>
+    <g id="lock"><circle cx="382" cy="516" r="34" fill="#4be38b"/><path id="shackle" d="M371 512v-9a11 11 0 0 1 22 0v9" fill="none" stroke="#06231a" stroke-width="6"/><rect x="364" y="510" width="36" height="25" rx="5" fill="#06231a"/></g>
+  </svg></div>
+</div></section>
+
+<style>
+#features{position:relative;background:var(--violet)}#features h2{max-width:18ch}
+.feat{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;margin-top:36px}
+.feat article{border-radius:24px;padding:clamp(20px,2.4vw,30px);background:var(--night);display:flex;flex-direction:column;gap:8px}
+.feat p{color:#d5dcfb;font-size:16px}.feat output{display:block;font-weight:700;font-size:16px;color:var(--green);min-height:3.1em}
+.a6{grid-column:span 6}.a5{grid-column:span 5}.a7{grid-column:span 7}
+#map{position:relative;width:100%;aspect-ratio:400/230;margin-top:auto;container-type:inline-size}
+#map>i{position:absolute;left:0;top:0;width:400px;height:230px;transform-origin:0 0;font-style:normal;transform:scale(calc(100cqw/400px))}
+#map i>*{position:absolute;left:0;top:0;display:grid;place-items:center;font-weight:800;border-radius:10px}
+.one{width:140px;height:88px;transform:translate(130px,70px);background:#4557d6;font-size:34px}
+#two{width:92px;height:58px;min-height:0;padding:0;background:var(--green);color:var(--dark);font-size:26px;cursor:grab;touch-action:none}#two:active{cursor:grabbing}#two.snap{transition:transform .28s cubic-bezier(.2,1.5,.4,1)}
+#net{display:block;width:100%;aspect-ratio:2;border-radius:14px;margin-top:auto}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--green)}
+.ends{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);margin-top:-8px}
+.clip{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:auto 0 6px}.clip label{font-size:14px;color:var(--soft)}
+.clip input{display:block;width:100%;height:52px;margin-top:4px;border:0;border-radius:12px;padding:0 14px;font:600 16px Jakarta,system-ui,sans-serif;color:#fff;background:#4557d6}.clip label+label input{background:#137a5c}
+#chip{position:absolute;left:0;top:0;padding:7px 14px;border-radius:99px;background:#fff;color:var(--dark);font-weight:700;font-size:15px;white-space:nowrap;pointer-events:none}#chip[hidden]{display:none}
+.chips{background:var(--leaf)!important}.chips ul{list-style:none;padding:0;margin:auto 0 0;display:flex;flex-wrap:wrap;gap:8px}.chips li{background:#137a5c;border-radius:12px;padding:10px 16px;font-weight:700}
+@media(max-width:860px){.feat article{grid-column:1/-1}}
+#pi-live{position:relative;background:var(--night)}#pi-live .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,4vw,64px);align-items:center}
+#pi-live .lead{margin:18px 0 24px;font-size:18px;color:#d5dcfb}
+.codebox{display:block;font-weight:700}.codebox input{display:block;width:min(100%,260px);height:60px;margin-top:8px;border-radius:14px;border:2px solid #4557d6;background:#060a1b;color:#fff;font:800 28px/1 Jakarta,system-ui,sans-serif;letter-spacing:.2em;padding:0 16px}
+#codehint{display:block;margin:10px 0 18px;font-size:15px;color:var(--soft);min-height:1.6em}
+.rig{position:relative;padding-bottom:clamp(70px,13vw,150px)}
+#term{min-height:18.5em;border-radius:18px;padding:20px 22px;font:500 clamp(13px,1.25vw,15px)/1.65 ui-monospace,"Cascadia Code",Menlo,Consolas,monospace;color:#c9f7dc;background:#060a1b;box-shadow:0 0 0 2px #2c3871;white-space:pre-wrap;overflow-wrap:anywhere;width:92%}
+#pidesk{position:absolute;right:0;bottom:0;width:min(54%,330px);aspect-ratio:16/10.4;border-radius:5% / 7.5%;padding:1.6%;background:linear-gradient(135deg,#86f5a8,#3fd98a 50%,#1fb6b0);box-shadow:-10px 14px 0 rgb(4 7 20/.6)}
+#pidesk svg{display:block;width:100%;height:100%;border-radius:4% / 6%;background:#071a18}#pidesk svg g{opacity:0;transition:opacity .5s}#pidesk.up svg g{opacity:1}
+.eg{font-size:14px;color:var(--soft);margin-top:14px}
+@media(max-width:860px){#pi-live .in{grid-template-columns:minmax(0,1fr)}#term{width:100%;min-height:20em}.rig{padding-bottom:clamp(84px,22vw,150px)}}
+</style>
+<section class="band" id="features"><svg class="wave" data-drift="-.12,0" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90V52C160 4 330 4 500 44S860 96 1040 46 1330 14 1440 52V90Z" fill="#6a4fc9"/></svg><div class="in">
+  <h2>Made to feel like a monitor</h2>
+  <div class="feat">
+    <article class="a6"><h3>Put it where it stands</h3><p>Your system lists the tablet beside your other monitors. Drag screen 2 to any side of screen 1.</p>
+      <div id="map"><i><span class="one">1</span><button id="two" type="button" aria-label="Screen 2, the tablet: move it with the arrow keys" aria-describedby="where">2</button></i></div><output id="where" aria-live="polite">Right of your monitor. Windows leave through the right edge.</output></article>
+    <article class="a6"><h3>Coarser for a moment, not late</h3><p>When the Wi&#8209;Fi gets weak, DroidPane sends less detail so that the picture keeps up with your hand.</p>
+      <canvas id="net" role="img" aria-label="A balloon over hills, shown with less detail when the connection is weak"></canvas>
+      <input type="range" id="signal" min="0" max="4" value="4" aria-label="Wi-Fi strength"><div class="ends"><span>Weak Wi&#8209;Fi</span><span>Strong Wi&#8209;Fi</span></div><output id="rate" for="signal"></output></article>
+    <article class="a7"><h3>Copy here, paste there</h3><p>The clipboard is shared both ways while you are connected.</p>
+      <div class="clip"><label>Computer<input id="clipA" value="Meet at 6?" maxlength="60" autocomplete="off"></label><label>Tablet<input id="clipB" value="" maxlength="60" autocomplete="off"></label><span id="chip" hidden></span></div>
+      <button class="go" id="clipGo" type="button" style="align-self:start">Copy to the tablet</button></article>
+    <article class="a5 chips"><h3>Uses your graphics chip</h3><p>It encodes the video in hardware, or in software where no such chip is available.</p><ul><li>NVIDIA</li><li>AMD</li><li>Intel</li><li>Apple</li></ul></article>
+  </div>
+</div></section>
+
+<section class="band" id="pi-live"><svg class="wave" data-drift="-.1,0" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90V30C190 84 380 84 590 40S960 2 1130 40 1360 76 1440 34V90Z" fill="#0a0f26"/></svg><div class="in">
+  <div><h2>A Raspberry Pi needs no monitor at all</h2><p class="lead">Start DroidPane over SSH with a code of your own. The Pi's desktop opens on the tablet, with touch and keyboard.</p>
+    <label class="codebox" for="mycode">Try your own code<input id="mycode" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="482913" aria-describedby="codehint"></label><span id="codehint" aria-live="polite">Six digits. Nothing you type here leaves this page.</span>
+    <div class="acts"><a class="btn go" href="#download" data-pick="pi">Get it for the Pi</a><button class="line" id="play2" type="button">Play it again</button></div></div>
+  <div><div class="rig"><pre id="term" aria-label="Example of the terminal"></pre>
+    <div id="pidesk" class="up"><svg viewBox="0 0 320 208" role="img" aria-label="The Pi's desktop on the tablet"><g><rect width="320" height="208" fill="#0f5a47"/><path d="M0 150C70 96 130 176 200 132S290 92 320 104V208H0Z" fill="#0b4a50"/><path d="M0 182C80 140 150 204 230 168S300 146 320 150V208H0Z" fill="#083a3e"/><rect width="320" height="20" fill="#e6fff1"/><circle cx="14" cy="10" r="5" fill="#12a862"/><path d="M28 10h34M70 10h26M276 10h32" stroke="#3a6b58" stroke-width="5" stroke-linecap="round"/><rect x="34" y="44" width="150" height="102" rx="7" fill="#141b3f"/><path d="M34 51a7 7 0 0 1 7-7h136a7 7 0 0 1 7 7v10H34Z" fill="#dfe5ff"/><path d="M46 78h60M46 94h96M46 110h40" stroke="#6fe0a8" stroke-width="5" stroke-linecap="round"/><rect x="204" y="72" width="88" height="70" rx="7" fill="#f5f7ff"/><path d="M216 90h52M216 104h64M216 118h36" stroke="#8c97cf" stroke-width="5" stroke-linecap="round"/></g></svg></div></div>
+    <p class="eg">Example output. Your Pi shows its own address and a QR code. This part is in beta and has not run on a real Pi yet.</p></div>
+</div></section>
+
+<style>
+#download{position:relative;background:var(--green);color:var(--dark)}
 #download :focus-visible{outline-color:var(--dark)}
 .os{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0 22px}
 .os button{background:#2cc873;color:var(--dark);font-size:18px;padding:14px 26px}.os button[aria-selected=true]{background:var(--dark);color:#fff}
@@ -78,11 +190,14 @@
 .pane ol{margin:12px 0 0;padding-left:22px}.pane li{margin:10px 0;padding-left:4px}.pane pre{background:#031610;margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere}
 .warn{margin-top:18px;padding:14px 16px;border-radius:14px;background:#0f4433;font-size:15px}
 .sha{margin-top:18px;font-size:14px;color:#a9dcc2}.sha code{display:block}.sha summary{cursor:pointer;padding:8px 0;font-weight:700}
+.onphone{margin-top:16px;font-weight:600}.onphone button{display:block;margin-top:12px;background:var(--dark);color:#fff}
+.cp{position:relative;padding-right:92px}.cp button{position:absolute;right:6px;top:6px;min-height:44px;padding:8px 14px;font-size:14px;background:#0f4433;color:#e6fff1}.cp button:hover{background:#17604a}
 .rel{margin-top:18px;font-weight:600}
 @media(max-width:860px){.pane{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section class="band" id="download"><div class="in">
+<section class="band" id="download"><svg class="wave" data-drift="-.12,0" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90V52C160 4 330 4 500 44S860 96 1040 46 1330 14 1440 52V90Z" fill="#4be38b"/></svg><div class="in">
   <h2>Download for your computer</h2>
+  <p class="onphone" id="onphone" hidden>You are on a phone or tablet. These programs are for your computer. <button type="button" id="share">Send this page to it</button></p>
   <div class="os" role="tablist" aria-label="Operating system">
     <button role="tab" type="button" id="t-windows" aria-controls="windows">Windows</button><button role="tab" type="button" id="t-mac" aria-controls="mac">Mac</button><button role="tab" type="button" id="t-linux" aria-controls="linux">Linux</button><button role="tab" type="button" id="t-pi" aria-controls="pi">Raspberry Pi</button>
   </div>
@@ -132,15 +247,16 @@ echo evdi | sudo tee /etc/modules-load.d/evdi.conf</pre></li>
       <details class="sha"><summary>Check your download</summary><code>sha256sum droidpane*</code>Compare the result with SHA256SUMS.txt on the release page.</details></div>
     <div><h3>Start it over SSH</h3><ol>
       <li>Copy the file to the Pi and install it:<pre>sudo apt install ./droidpane_*_all.deb</pre></li>
-      <li>Start it with a 6-digit code of your own:<pre>droidpane serve --code 482913</pre></li>
+      <li>Start it with a 6-digit code of your own:<pre>droidpane serve --code <span data-code>482913</span></pre></li>
       <li>Scan the QR code from the terminal, or type the address and your code on the tablet.</li>
-      <li>To start it at every boot:<pre>droidpane autostart on --code 482913</pre></li></ol>
+      <li>To start it at every boot:<pre>droidpane autostart on --code <span data-code>482913</span></pre></li></ol>
       <p class="warn">Run it as your normal user, not with sudo. Pick your own code instead of this example: it stays valid.</p></div>
   </div>
   <p class="rel" id="rel">All versions, checksums and source code are on the <a data-repo="/releases">release page</a>.</p>
 </div></section>
 
 <style>
+#film{background:var(--night)}#film[hidden]{display:none}#film video{display:block;width:100%;margin-top:28px;border-radius:24px;background:#000}
 #tablet{background:var(--pc)}#tablet .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,72px);align-items:start}
 #tablet .lead{margin:18px 0 26px;font-size:18px;color:#dfe5ff}
 .plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:24px;overflow:hidden}
@@ -149,34 +265,13 @@ echo evdi | sudo tee /etc/modules-load.d/evdi.conf</pre></li>
 .plans ul{list-style:none;margin:0;padding:0}.plans li{padding:10px 0;border-top:1px solid rgb(255 255 255/.22)}.plans div+div li{border-color:rgb(6 35 26/.25)}
 @media(max-width:860px){#tablet .in{grid-template-columns:minmax(0,1fr)}}@media(max-width:480px){.plans{grid-template-columns:minmax(0,1fr)}.plans h3+p{min-height:0}}
 </style>
+<section class="band" id="film" hidden><div class="in"><h2>See it for real</h2><video id="video" controls playsinline preload="metadata"></video></div></section>
 <section class="band" id="tablet"><div class="in">
   <div><h2>Then the app for your tablet</h2><p class="lead">For Android 10 or later, on tablets and phones. Scan the QR code on your computer once; after that it connects with one tap.</p>
     <a class="btn go" id="play" aria-disabled="true">Coming soon to Google Play</a></div>
   <div class="plans">
     <div><h3>Free</h3><p>A complete second screen</p><ul><li>Extended or mirrored display</li><li>Touch, gestures and keyboard</li><li>USB and Wi&#8209;Fi</li><li>Encrypted pairing</li><li>One computer</li><li>May show a small ad on the connect screen, never on the stream</li></ul></div>
     <div><h3>Pro</h3><p>One payment, no subscription</p><ul><li>Pen pressure and tilt</li><li>Computer sound on the tablet</li><li>Best picture quality</li><li>As many computers as you like</li><li>No ads</li></ul></div>
-  </div>
-</div></section>
-
-<style>
-#features{background:var(--night)}#features h2{max-width:18ch}
-.feat{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;margin-top:36px}
-.feat article{grid-column:span 2;border-radius:22px;padding:26px;background:var(--deep);display:flex;flex-direction:column;gap:8px}
-.feat article:nth-child(-n+2){grid-column:span 3;min-height:300px}
-.feat article:first-child{background:var(--violet)}.feat article:nth-child(2){background:var(--leaf)}
-.feat p{color:#d5dcfb;font-size:16px}.feat svg{margin-top:auto;width:100%;height:130px}
-@media(max-width:860px){.feat article,.feat article:nth-child(-n+2){grid-column:span 3;min-height:0}}@media(max-width:560px){.feat article,.feat article:nth-child(-n+2){grid-column:1/-1}}
-</style>
-<section class="band" id="features"><div class="in">
-  <h2>Made to feel like a monitor</h2>
-  <div class="feat">
-    <article><h3>A real extra display</h3><p>Your system lists it beside your other monitors, so you can arrange it and move windows onto it.</p>
-      <svg viewBox="0 0 400 130" aria-hidden="true"><rect x="40" y="16" width="150" height="94" rx="10" fill="#4b35a0"/><rect x="198" y="34" width="116" height="76" rx="10" fill="#4be38b"/><text x="115" y="72" text-anchor="middle" font-size="34" font-weight="800" fill="#fff">1</text><text x="256" y="83" text-anchor="middle" font-size="30" font-weight="800" fill="#06231a">2</text></svg></article>
-    <article><h3>Pen pressure and tilt</h3><p>A stylus works like a drawing tablet, including the eraser end and side button. Part of Pro.</p>
-      <svg viewBox="0 0 400 130" aria-hidden="true"><path d="M20 96C80 20 110 120 170 70S260 10 300 60s60 40 84 6c-22 48-66 44-98 14S220 62 178 90 74 82 20 96Z" fill="#4be38b"/></svg></article>
-    <article><h3>Adapts to your Wi&#8209;Fi</h3><p>Quality drops for a moment on a weak connection instead of the picture falling behind.</p></article>
-    <article><h3>Uses your graphics chip</h3><p>Hardware encoding on NVIDIA, AMD, Intel and Apple, with a software fallback on Windows and Linux.</p></article>
-    <article><h3>Clipboard both ways</h3><p>Copy on the computer, paste on the tablet, and the other way round.</p></article>
   </div>
 </div></section>
 
@@ -219,5 +314,6 @@ echo evdi | sudo tee /etc/modules-load.d/evdi.conf</pre></li>
 <script src="config.js"></script>
 <script src="site.js"></script>
 <script src="demo.js"></script>
+<script src="scroll.js"></script>
 </body>
 </html>

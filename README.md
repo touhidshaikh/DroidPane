@@ -300,7 +300,8 @@ the `macos` job from `ci.yml` to build for the Mac only on releases.
 The website is in `docs/`: plain HTML, no build step. To put it online: **Settings > Pages > Deploy from a branch**,
 branch `main`, folder `/docs`. Its address is then `https://<owner>.github.io/<repository>/`.
 
-Fill in `docs/config.js` first (your name, email, and later the Google Play link). The download buttons find the
+Fill in `docs/config.js` first (your name, email, and later the Google Play link and a demo video). With your own
+domain, also set `repo` there. The download buttons find the
 files of the newest GitHub Release by themselves. The privacy policy for Google Play is at `.../privacy.html`.
 
 ## Tested

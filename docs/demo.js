@@ -10,7 +10,7 @@
     { name: "Holiday photo", body: photo, x: 700, y: 330, h: 363 },
     { name: "Notes", body: "<p>Sketch ideas<br>Paint the sunset<br>Send to Mum</p>", x: 110, y: 90, h: 226 },
   ];
-  let on = true, moved = false;
+  let on = true, moved = false, colour = "#7df0ad", hinting = 0;
   for (const w of wins) {
     w.home = [w.x, w.y];
     w.els = screens.map((s, i) => {
@@ -21,6 +21,7 @@
       if (i === 0) { bar.tabIndex = 0; bar.setAttribute("aria-label", `${w.name} window: move it with the arrow keys`); }
       else e.setAttribute("aria-hidden", "true");
       bar.onpointerdown = (ev) => {
+        cancelAnimationFrame(hinting);
         ev.preventDefault();
         bar.setPointerCapture(ev.pointerId);
         const k = s.w / s.el.clientWidth, from = [ev.clientX, ev.clientY, w.x, w.y];
@@ -54,15 +55,16 @@
   // drawing: line width follows a pen's pressure, or the speed of a finger or mouse
   const strokes = [[]];
   const start = [[.1, .62], [.17, .4], [.24, .66], [.31, .38], [.38, .6], [.46, .42], [.55, .55]];
-  start.forEach(([x, y], i) => strokes[0].push([x, y + .15, 3 + 9 * Math.abs(Math.sin(i * 1.1))]));
+  start.forEach(([x, y], i) => strokes[0].push([x + .25, y + .12, 3 + 9 * Math.abs(Math.sin(i * 1.1))]));
   function paint() {
     const r = ink.getBoundingClientRect(), d = devicePixelRatio || 1, cw = ink.clientWidth, ch = ink.clientHeight;
     if (!cw || !r.width) return;
     ink.width = cw * d; ink.height = ch * d;
-    ctx.scale(d, d); ctx.lineCap = "round"; ctx.strokeStyle = "#7df0ad";
+    ctx.scale(d, d); ctx.lineCap = "round"; 
     const u = cw / 400;
     for (const s of strokes) {
       let px, py;
+      ctx.strokeStyle = s.colour || "#7df0ad";
       s.forEach(([x, y, w], i) => {
         const X = x * cw, Y = y * ch;
         if (i) {
@@ -81,7 +83,7 @@
     if (!on) return;
     if (!drawn) { drawn = true; strokes.length = 0; }
     ink.setPointerCapture(e.pointerId);
-    cur = [[...at(e), 5]]; strokes.push(cur);
+    cur = [[...at(e), 5]]; cur.colour = colour; strokes.push(cur);
   };
   ink.onpointermove = (e) => {
     if (!cur) return;
@@ -92,7 +94,26 @@
   };
   ink.onpointerup = ink.onpointercancel = () => { cur = null; };
 
+  const inks = [...document.querySelectorAll("[data-ink]")];
+  inks.forEach((b) => {
+    b.style.setProperty("--c", b.dataset.ink);
+    b.onclick = () => { colour = b.dataset.ink; inks.forEach((x) => x.setAttribute("aria-pressed", x === b)); };
+  });
+  $("wipe").onclick = () => { drawn = true; strokes.length = 0; paint(); };
+
+  // At the start the photo glides over the edge by itself and stops half-way: that is the whole idea.
+  {
+    const w = wins[0], to = [1010, 40], glide = (t) => { const k = t * t * (3 - 2 * t); [w.x, w.y] = [w.home[0] + (to[0] - w.home[0]) * k, w.home[1] + (to[1] - w.home[1]) * k]; draw(); };
+    if (matchMedia("(prefers-reduced-motion:reduce)").matches) requestAnimationFrame(() => glide(1));
+    else {
+      let t0 = 0;
+      const step = (now) => { t0 = t0 || now + 700; glide(Math.max(0, Math.min(1, (now - t0) / 1500))); if (now < t0 + 1500) hinting = requestAnimationFrame(step); };
+      hinting = requestAnimationFrame(step);
+    }
+  }
+
   plug.onclick = () => {
+    cancelAnimationFrame(hinting);
     on = !on;
     desk.classList.toggle("off", !on);
     plug.textContent = on ? "Unplug the tablet" : "Plug it back in";

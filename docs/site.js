@@ -31,6 +31,21 @@
     play.removeAttribute("aria-disabled");
   }
 
+  const film = document.getElementById("film");
+  if (film && SITE.video) { film.hidden = false; document.getElementById("video").src = SITE.video; }
+
+  // a copy button on every command
+  const copy = (text, b) => {
+    const was = b.textContent, say = (t) => { b.textContent = t; setTimeout(() => { b.textContent = was; }, 1600); };
+    (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => say("Copied"), () => say("Select it"));
+  };
+  $$(".pane pre").forEach((p) => {
+    const text = document.createElement("span"), b = document.createElement("button");
+    text.append(...p.childNodes); b.type = "button"; b.textContent = "Copy";
+    p.classList.add("cp"); p.append(text, b);
+    b.onclick = () => copy(text.textContent, b);
+  });
+
   const files = [...$$("[data-file]")];
   if (files.length) {
     const label = (f, text) => { f.querySelector("span").textContent = text; };
@@ -77,6 +92,13 @@
     const ua = navigator.userAgent, phone = /Android|iPhone|iPad/.test(ua) || (/Mac/.test(ua) && navigator.maxTouchPoints > 1);
     const mine = phone ? "" : /Windows/.test(ua) ? "windows" : /Mac/.test(ua) ? "mac" : /Linux|X11/.test(ua) ? "linux" : "";
     pick(document.getElementById(`t-${mine || "windows"}`));
+    $$("[data-pick]").forEach((a) => a.addEventListener("click", () => pick(document.getElementById(`t-${a.dataset.pick}`))));
+    if (phone) {
+      const b = document.getElementById("share");
+      document.getElementById("onphone").hidden = false;
+      if (!navigator.share) b.textContent = "Copy the link";
+      b.onclick = () => (navigator.share ? navigator.share({ title: "DroidPane", url: location.href.split("#")[0] }).catch(() => {}) : copy(location.href.split("#")[0], b));
+    }
     if (mine) document.getElementById("heroGet").textContent = { windows: "Download for Windows", mac: "Download for Mac", linux: "Download for Linux" }[mine];
   }
 }

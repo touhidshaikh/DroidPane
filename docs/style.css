@@ -7,7 +7,7 @@ body{margin:0;background:var(--night);color:var(--ink);font:400 17px/1.6 Jakarta
 h1,h2,h3{line-height:1.08;letter-spacing:-.025em;margin:0;font-weight:800;text-wrap:balance}
 h1{font-size:clamp(36px,5.4vw,60px)}h2{font-size:clamp(30px,4vw,46px)}h3{font-size:20px;letter-spacing:-.01em;line-height:1.25}
 p{margin:0;max-width:66ch}a{color:inherit;text-underline-offset:3px}img{max-width:100%}
-.band{padding:clamp(56px,7vw,104px) max(5vw,18px)}.in{max-width:1180px;margin:auto}
+main{overflow-x:clip}.band{padding:clamp(56px,7vw,104px) max(5vw,18px)}.in{max-width:1180px;margin:auto}
 :focus-visible{outline:3px solid var(--sky);outline-offset:3px;border-radius:6px}
 button,.btn{font:700 16px/1.2 Jakarta,"Segoe UI",system-ui,sans-serif;min-height:48px;padding:13px 22px;border:0;border-radius:14px;cursor:pointer;display:inline-flex;align-items:center;gap:10px;text-decoration:none}
 .go{background:var(--green);color:var(--dark)}.go:hover{background:#7df0ad}
@@ -18,8 +18,9 @@ pre{overflow-x:auto;margin:0;padding:14px 16px;border-radius:12px;background:#06
 header{position:sticky;top:0;z-index:9;background:rgb(10 15 38/.94);display:flex;align-items:center;gap:6px 26px;padding:10px max(5vw,18px)}
 header .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;text-decoration:none;margin-right:auto}
 header img{width:34px;height:34px;border-radius:9px}
+#bar{position:absolute;left:0;right:0;bottom:-3px;height:3px;background:linear-gradient(90deg,#6fa8ff,var(--green));transform:scaleX(0);transform-origin:0 0}
 header nav{display:flex;gap:4px 22px}header nav a{padding:10px 0;text-decoration:none;color:var(--soft);font-weight:600;font-size:15px}header nav a:hover{color:#fff}
-@media(max-width:640px){header nav a:not(.keep){display:none}}
+@media(max-width:860px){header nav a:not(.keep){display:none}}
 footer{background:#060a1b;color:var(--soft);font-size:15px}footer .in{display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));gap:32px}
 footer a{display:block;padding:7px 0;color:var(--ink)}footer p+p{margin-top:12px}
 @media(max-width:700px){footer .in{grid-template-columns:minmax(0,1fr)}}
