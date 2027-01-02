@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://droidpane.touhidshaikh.com/sitemap.xml

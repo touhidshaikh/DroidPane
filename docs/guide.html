@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DroidPane setup guide</title>
+<meta name="claude:search" content="Setup guide for DroidPane: first connection, USB, Wi-Fi, gestures, pen, quality, Raspberry Pi and common problems. Plain text page in dark blue with section links.">
+<meta name="description" content="Connect your tablet to Linux, Windows, a Mac or a Raspberry Pi, over USB or Wi-Fi, and use touch, pen and sound.">
+<link rel="canonical" href="https://droidpane.touhidshaikh.com/guide.html">
+<meta property="og:title" content="DroidPane setup guide"><meta property="og:description" content="Connect your tablet to Linux, Windows, a Mac or a Raspberry Pi, over USB or Wi-Fi, and use touch, pen and sound."><meta property="og:image" content="https://droidpane.touhidshaikh.com/img/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a0f26"><link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="brand" href="index.html"><img src="icon.png" alt="">DroidPane</a><nav aria-label="Main"><a href="index.html#story">How it works</a><a href="index.html#features">Features</a><a href="guide.html">Guide</a><a href="support.html">Support</a><a class="keep" href="index.html#download">Download</a><a class="keep join" href="index.html#test" data-test>Become a tester</a></nav></header>
+<main class="band doc"><div class="in">
+<h1>Setup guide</h1>
+<p>You need two parts: the app on the tablet and the program on the computer. The first connection takes a few minutes, later ones a tap.</p>
+<nav class="toc" aria-label="On this page"><a href="#first">First connection</a><a href="#usb">USB</a><a href="#wifi">Wi&#8209;Fi</a><a href="#touch">Touch and keyboard</a><a href="#pen">Pen</a><a href="#quality">Picture quality</a><a href="#pi">Raspberry Pi</a><a href="#fix">Fix problems</a></nav>
+<h2 id="first">First connection</h2>
+<ol><li>Install the <a href="index.html#download">program for your computer</a> and the <a href="index.html#tablet">app for your tablet</a>.</li>
+<li>Open DroidPane on the computer and press <b>Start</b>. It shows a QR code.</li>
+<li>In the app, scan the QR code. Both devices must be on the same network, or connected by USB.</li>
+<li>The computer sees a new monitor. Arrange it in your system's display settings, like any other.</li></ol>
+<p>Without a camera: choose the computer in the app's list, compare the identity code on both screens, and type the 6-digit pairing code. A normal pairing code works once.</p>
+<h2 id="usb">Connect over USB</h2>
+<p>USB has the least delay.</p>
+<ol><li>On the tablet open Settings, About tablet, and tap <b>Build number</b> seven times. Then open Developer options and turn on <b>USB debugging</b>.</li>
+<li>Install Google's <code>adb</code> tool on the computer. On Debian, Ubuntu and Kali: <code>sudo apt install adb</code>.</li>
+<li>Plug the tablet in and allow the computer on the tablet's screen. Then connect to USB in the app.</li></ol>
+<h2 id="wifi">Connect over Wi&#8209;Fi</h2>
+<p>A 5 GHz network works best. Guest networks often keep devices apart, so the tablet cannot reach the computer there. In Windows, the network must be set to Private.</p>
+<p>DroidPane uses TCP port 7532 for the connection and UDP port 7533 to find computers. Open both in your firewall if you have one.</p>
+<h2 id="touch">Touch and keyboard</h2>
+<p>Touch works as a mouse on the tablet's screen: tap to click, and drag to move things. The app also has gestures for scrolling and right click, and a keyboard for typing. Text you copy on one device can be pasted on the other.</p>
+<h2 id="pen">Pen</h2>
+<p>Pen pressure and tilt are part of Pro. Your tablet needs an active pen, such as the Samsung S Pen. In the drawing program, turn on pressure: in Krita and GIMP look for the tablet or input device settings.</p>
+<h2 id="quality">Picture quality</h2>
+<p>Choose <b>Balanced</b> for most work, <b>Lowest latency</b> for drawing, <b>Data saver</b> for weak networks, and <b>Best quality</b> (Pro) for photos and small text. On a weak connection DroidPane lowers the detail by itself and raises it again later.</p>
+<h2 id="pi">Raspberry Pi without a monitor</h2>
+<p>Install the .deb file on the Pi, then over SSH, as your normal user:</p>
+<pre>droidpane serve --code 482913</pre>
+<p>Use 6 digits of your own; that code stays valid. Add <code>--background</code> to keep it running after you log out, or use <code>droidpane autostart on --code 482913</code> to start at every boot. This part is in beta.</p>
+<h2 id="fix">Fix problems</h2>
+<h3>The app does not find the computer</h3><p>Check that DroidPane is started, that both devices are on the same network, and that no firewall or VPN is in the way. You can also type the address that the computer shows.</p>
+<h3>The screen stays black</h3><p>Disconnect and connect again. On a Mac, allow Screen Recording and Accessibility and restart DroidPane. On Linux, an extended screen needs the EVDI driver; see the <a href="index.html#download">install steps</a>.</p>
+<h3>The picture lags</h3><p>Use USB or 5 GHz Wi&#8209;Fi, choose Lowest latency, and close other programs that use the graphics chip.</p>
+<h3>No sound on the tablet</h3><p>Sound is part of Pro. Turn it on in the computer program as well, and check the tablet's volume.</p>
+<h3>Still stuck?</h3><p>The <a href="support.html#report">support page</a> has a report you can fill in and send.</p>
+</div></main>
+<footer class="band"></footer>
+<script src="config.js"></script><script src="site.js"></script>
+</body></html>

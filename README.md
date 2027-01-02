@@ -297,12 +297,22 @@ the `macos` job from `ci.yml` to build for the Mac only on releases.
 
 ## Website
 
-The website is in `docs/`: plain HTML, no build step. To put it online: **Settings > Pages > Deploy from a branch**,
-branch `main`, folder `/docs`. Its address is then `https://<owner>.github.io/<repository>/`.
+The website is in `docs/`: plain HTML, no build step. `.github/workflows/website.yml` checks it and puts it online
+after every push to `main` that changes `docs/`. Once, before the first run: **Settings > Pages > Source: GitHub
+Actions**, and keep the custom domain there. `python3 tests/check_site.py` runs the same link check on your computer.
 
-Fill in `docs/config.js` first (your name, email, and later the Google Play link and a demo video). With your own
-domain, also set `repo` there. The download buttons find the
-files of the newest GitHub Release by themselves. The privacy policy for Google Play is at `.../privacy.html`.
+Everything that changes over time is in `docs/config.js`:
+
+| Setting | Meaning |
+| --- | --- |
+| `released` | `false`: the site invites testers. `true`: it links to Google Play. |
+| `tester` | The Google Group, the Google Play invitation, and the small pop-up card. Set `enabled: false` to remove all of it, also from the privacy policy. |
+| `ga` | Google Analytics ID. Empty means none. With an ID, visitors are asked first, and the privacy policy shows the matching text. |
+| `video` | The film on the start page. |
+
+On launch day: `released: true` and `tester.enabled: false`.
+
+An APK button appears by itself when the newest GitHub release holds a file that ends in `-android.apk`.
 
 ## Tested
 

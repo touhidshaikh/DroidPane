@@ -1,0 +1,50 @@
+name: Website
+
+# Checks docs/ and puts it online with GitHub Pages. Pull requests are only checked.
+# Needs Settings > Pages > Source: GitHub Actions (once).
+on:
+  push:
+    branches: [main]
+    paths: ["docs/**", "tests/check_site.py", ".github/workflows/website.yml"]
+  pull_request:
+    paths: ["docs/**", "tests/check_site.py", ".github/workflows/website.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deployment at a time; never stop one halfway.
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check links, files and scripts
+        run: |
+          python3 tests/check_site.py
+          for f in docs/*.js; do node --check "$f"; done
+      - name: Hand the site to GitHub Pages
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
