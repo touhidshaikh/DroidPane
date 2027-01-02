@@ -21,7 +21,7 @@ const SITE = {
     join: "https://play.google.com/apps/testing/com.touhidshaikh.droidpane",
   },
   // Google Analytics ID such as "G-AB12CD34EF". Empty: no analytics, and visitors are not asked.
-  ga: "",
+  ga: "G-0N33FHZNZH",
   // The short film on the start page. Empty: no film.
   video: "img/film.mp4",
 };
